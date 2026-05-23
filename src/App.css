@@ -1,0 +1,345 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  position: relative;
+  gap: 0;
+}
+
+.book-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(1.6);
+  transform-origin: center center;
+}
+
+/* The outer book frame/border */
+.book-frame {
+  position: relative;
+  background: #99145D;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow:
+    0 8px 32px rgba(100, 10, 60, 0.35),
+    0 2px 8px rgba(100, 10, 60, 0.2),
+    inset 0 1px 2px rgba(255, 255, 255, 0.1);
+  transition: padding-left 0.6s ease, border-radius 0.6s ease;
+}
+
+/* FRONT COVER closed state: hide the left page, only show the cover */
+.book-frame.closed-front {
+  padding-left: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+  max-width: 50%;
+  margin-left: auto;
+}
+
+.book-frame.closed-front .stf__parent {
+  margin-left: -100%;
+}
+
+.book-frame.closed-front .cover-page {
+  border-radius: 12px;
+  box-shadow:
+    0 8px 32px rgba(100, 10, 60, 0.25),
+    0 2px 8px rgba(100, 10, 60, 0.15);
+}
+
+/* BACK COVER closed state: hide the right page, only show the back cover */
+.book-frame.closed-back {
+  padding-right: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+  max-width: 50%;
+  margin-right: auto;
+}
+
+.book-frame.closed-back .back-cover-page {
+  border-radius: 12px;
+  box-shadow:
+    0 8px 32px rgba(100, 10, 60, 0.25),
+    0 2px 8px rgba(100, 10, 60, 0.15);
+}
+
+.book-frame::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* Spiral binding overlay in the center of the open book */
+.spiral-binding {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.spiral-binding::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+      rgba(153, 20, 93, 0.3),
+      rgba(130, 15, 75, 0.6),
+      rgba(130, 15, 75, 0.6),
+      rgba(153, 20, 93, 0.3));
+  z-index: -1;
+}
+
+.spiral-ring {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d4d4d4, #999);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 1px 2px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.spiral-binding.hidden {
+  display: none;
+}
+
+/* Sticky tabs - positioned to the right of the page */
+.sticky-tabs-container {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.4s ease;
+}
+
+.sticky-tabs-container.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Modal overlay for My Collection / About */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.25s ease;
+  backdrop-filter: blur(4px);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-content {
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 700px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--text-light);
+  transition: color 0.2s;
+  padding: 4px;
+}
+
+.modal-close:hover {
+  color: var(--accent-rose);
+}
+
+.modal-title {
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: 2.3rem;
+  color: var(--text-dark);
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #99145D;
+}
+
+.modal-about-text {
+  font-family: var(--font-sans);
+  font-size: 1.2rem;
+  line-height: 1.9;
+  color: var(--text-medium);
+  font-style: italic;
+}
+
+/* Collection modal grid */
+.collection-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.collection-section {
+  background: var(--page-cream);
+  border-radius: 12px;
+  padding: 20px;
+  border-left: 4px solid;
+}
+
+.collection-section-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.5rem;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.collection-recipe-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.collection-recipe-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: white;
+  font-size: 1rem;
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-sans);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.collection-recipe-chip:hover {
+  background: #99145D;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(153, 20, 93, 0.3);
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 40px;
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+.footer-left {
+  font-family: var(--font-sans);
+  font-weight: 300;
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+.footer-heart {
+  color: var(--accent-rose);
+  font-size: 1rem;
+}
+
+@media (max-width: 900px) {
+  .app-main {
+    padding: 16px;
+  }
+
+  .book-frame {
+    padding: 8px;
+    border-radius: 10px;
+  }
+
+  .book-frame.closed {
+    padding-left: 0;
+    border-radius: 0 10px 10px 0;
+  }
+
+  .sticky-tabs-container {
+    right: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sticky-tabs-container {
+    position: fixed;
+    right: auto;
+    bottom: 60px;
+    top: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: row;
+    gap: 4px;
+  }
+}
