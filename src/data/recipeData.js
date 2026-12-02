@@ -121,6 +121,29 @@ export const sections = [
         ]
       },
       {
+        name: 'French Toast',
+        emoji: '🍞',
+        time: '15 mins',
+        serves: 1,
+        ingredients: [
+          '4 bread slices',
+          '2 eggs',
+          '1/4 cup milk',
+          '2 tbsp sugar',
+          'A pinch of cinnamon powder (optional)',
+          '1 tsp vanilla extract (optional)',
+          'Butter or oil for toasting'
+        ],
+        procedure: [
+          'In a bowl, whisk together eggs, milk, sugar, cinnamon powder, and vanilla extract.',
+          'Dip each bread slice into the mixture, coating both sides evenly.',
+          'Heat butter or oil on a pan over medium flame.',
+          'Place the soaked bread slices on the pan and cook until golden brown on one side.',
+          'Flip and cook the other side until crisp and evenly browned.',
+          'Serve hot with honey, syrup, fruits, or powdered sugar.'
+        ]
+      },
+      {
         name: 'Cheese Sandwich',
         emoji: '🧀',
         time: '15 mins',
@@ -279,7 +302,7 @@ export const sections = [
         name: 'Tomato Soup',
         emoji: '🍅',
         time: '25 mins',
-        serves: 3,
+        serves: 1,
         ingredients: [
           '1 tbsp oil',
           '1 inch ginger',
@@ -302,6 +325,169 @@ export const sections = [
           'Add water and pressure cook for 2 whistles.',
           'Blend into a smooth paste.',
           'Add jaggery, mix well, and adjust consistency if needed.',
+          'Serve hot.'
+        ]
+      },
+      {
+        name: 'Green Peas Soup',
+        emoji: '🍲',
+        time: '10 mins',
+        serves: 1,
+        ingredients: [
+          '100 g green peas',
+          '1/2 tsp chopped garlic',
+          '2 tbsp butter or ghee',
+          '1/4 tbsp lemon juice',
+          '2 tbsp baby corn',
+          'Salt and black pepper to taste',
+          '2 tbsp coconut milk'
+        ],
+        procedure: [
+          'In a blender, add green peas along with water and blend into a smooth paste.',
+          'Heat butter or ghee in a pan and sauté the chopped garlic for a few seconds.',
+          'Add the blended green mixture and baby corn.',
+          'Let it boil for 5-7 minutes.',
+          'Switch off the flame and add lemon juice, salt, and black pepper as per taste.',
+          'Stir in coconut milk and mix well.',
+          'Serve hot.'
+        ]
+      },
+      {
+        name: 'Vegetable Soup',
+        emoji: '🥦',
+        time: '20 mins',
+        serves: 1,
+        ingredients: [
+          '5-6 mushrooms, chopped',
+          '1/2 tsp chopped garlic',
+          '1/2 tsp chopped ginger',
+          '1/2 tsp chopped green chilli',
+          '1 tbsp finely chopped carrot',
+          '1 tbsp finely chopped french beans',
+          '1 tbsp corn',
+          '1 tbsp green peas',
+          '1/4 tsp butter',
+          '1/2 tbsp lemon juice',
+          'Salt and black pepper to taste',
+          'Coriander leaves for garnish'
+        ],
+        procedure: [
+          'Chop mushrooms and vegetables into fine pieces.',
+          'Steam all the vegetables and mushrooms until slightly soft.',
+          'Heat butter in a pan and sauté ginger, garlic, and green chilli for a few seconds.',
+          'Add the steamed vegetables and about 150 ml water.',
+          'Let it boil for 5-7 minutes.',
+          'Switch off the flame and add lemon juice, salt, and black pepper.',
+          'Garnish with coriander leaves and julienned ginger if desired.',
+          'Serve hot.'
+        ]
+      },
+      {
+        name: 'Vegetable Millet Soup',
+        emoji: '🥕',
+        time: '25 mins',
+        serves: 1,
+        ingredients: [
+          '2- tbsp cooked millets',
+          '1/2 tsp chopped garlic',
+          '1/2 tsp chopped ginger',
+          '1/2 tsp chopped green chilli',
+          '1 tbsp finely chopped carrot',
+          '1 tbsp finely chopped french beans',
+          '1 tbsp corn',
+          '1 tbsp green peas',
+          '1/4 tsp butter',
+          '1/2 tbsp lemon juice',
+          'Salt and black pepper to taste',
+          'Coriander leaves for garnish'
+        ],
+        procedure: [
+          'Steam all the vegetables until slightly soft.',
+          'Heat butter in a pan and sauté ginger, garlic, and green chilli for a few seconds.',
+          'Add the steamed vegetables along with cooked millets.',
+          'Pour in about 150 ml water and let it boil for 5-7 minutes.',
+          'Switch off the flame and add lemon juice, salt, and black pepper.',
+          'Garnish with coriander leaves and julienned ginger if desired.',
+          'Serve hot.'
+        ]
+      },
+      {
+        name: 'Palak Dal Soup',
+        emoji: '🥬',
+        time: '25 mins',
+        serves: 1,
+        ingredients: [
+          '1 bowl chopped spinach (palak)',
+          '1/2 bowl chopped tomato',
+          '1 tsp finely chopped ginger',
+          '1 tsp finely chopped garlic',
+          '1 bowl cooked moong dal',
+          '1/2 tsp oil or ghee',
+          'Salt to taste',
+          'Black pepper powder to taste',
+          'Jeera (cumin) powder to taste',
+          'Chopped coriander leaves',
+          'Lemon juice'
+        ],
+        procedure: [
+          'Heat oil or ghee in a pan and sauté ginger and garlic for a few seconds.',
+          'Add chopped spinach and tomato, and cook for about 5 minutes.',
+          'Add cooked moong dal and let it boil for another 5 minutes.',
+          'Add salt, black pepper, and jeera powder as per taste.',
+          'Switch off the flame and add chopped coriander leaves and lemon juice.',
+          'Serve hot.'
+        ]
+      },
+      {
+        name: 'Pumpkin Soup',
+        emoji: '🎃',
+        time: '25 mins',
+        serves: 1,
+        ingredients: [
+          '1 bowl pumpkin, chopped',
+          '1/2 onion',
+          '1/2 tomato',
+          '1/2 tsp oil or ghee',
+          'Salt to taste',
+          'Black pepper powder to taste',
+          'Jeera (cumin) powder to taste',
+          'Chopped coriander leaves',
+          'Lemon juice'
+        ],
+        procedure: [
+          'Heat oil or ghee in a pan and sauté onion and pumpkin until slightly soft.',
+          'Add tomato and cook for a minute.',
+          'Transfer the mixture to a blender and grind into a smooth paste.',
+          'Pour the mixture into a pan, add some water, and bring it to a boil for 2 minutes.',
+          'Add salt, black pepper powder, and cumin powder as per taste.',
+          'Switch off the flame and add chopped coriander leaves and lemon juice.',
+          'Serve hot.'
+        ]
+      },
+      {
+        name: 'Beetroot Tomato Soup',
+        emoji: '🍅',
+        time: '25 mins',
+        serves: 1,
+        ingredients: [
+          '1/4 cup chopped carrot',
+          '1/4 cup chopped beetroot',
+          '1/2 cup tomato',
+          '1/2 tsp chopped garlic',
+          '1/2 tsp chopped green chilli',
+          '1/4 tsp butter',
+          'Salt to taste',
+          'Black pepper to taste',
+          'Coriander leaves for garnish',
+          'Fresh cream'
+        ],
+        procedure: [
+          'Blend carrot, beetroot, tomato, and about 150 ml water into a smooth mixture.',
+          'Heat butter in a pan and sauté garlic and green chilli for a few seconds.',
+          'Add the blended vegetable mixture and bring it to a boil.',
+          'Let it cook for 5-7 minutes.',
+          'Switch off the flame and add salt and black pepper as per taste.',
+          'Garnish with coriander leaves and a little cream.',
           'Serve hot.'
         ]
       }

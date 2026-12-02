@@ -4,16 +4,13 @@ import './BookPages.css';
 // ====== COVER PAGE ======
 export const CoverPage = React.forwardRef((props, ref) => {
     return (
-        <div className="book-page cover-page" ref={ref}>
-            <div className="cover-spiral">
-                {Array.from({ length: 16 }).map((_, i) => (
-                    <div key={i} className="cover-spiral-ring" />
-                ))}
-            </div>
-            <div className="cover-content">
-                <div className="cover-title-script">The</div>
-                <div className="cover-title-main">COOK<br />BOOK</div>
-                <div className="cover-est">EST. 2026</div>
+        <div className="book-page cover-page" ref={ref} style={{ ...props.style, width: '910px', height: '1167px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', width: '100%' }}>
+                <div className="cover-content">
+                    <div className="cover-title-script">The</div>
+                    <div className="cover-title-main">COOK<br />BOOK</div>
+                    <div className="cover-est">EST. 2026</div>
+                </div>
             </div>
         </div>
     );
@@ -23,17 +20,19 @@ CoverPage.displayName = 'CoverPage';
 // ====== BACK COVER PAGE ======
 export const BackCoverPage = React.forwardRef((props, ref) => {
     return (
-        <div className="book-page back-cover-page" ref={ref}>
-            <div className="back-cover-content">
-                <div className="back-cover-heart">💛</div>
-                <div className="back-cover-text">
-                    Made with love
+        <div className="book-page back-cover-page" ref={ref} style={{ ...props.style, width: '910px', height: '1167px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', width: '100%' }}>
+                <div className="back-cover-content">
+                    <div className="back-cover-heart">💛</div>
+                    <div className="back-cover-text">
+                        Made with love
+                    </div>
+                    <div className="back-cover-divider" />
+                    <div className="back-cover-subtitle">
+                        Meghana's Cook Book
+                    </div>
+                    <div className="back-cover-year">2026</div>
                 </div>
-                <div className="back-cover-divider" />
-                <div className="back-cover-subtitle">
-                    Meghana's Cook Book
-                </div>
-                <div className="back-cover-year">2026</div>
             </div>
         </div>
     );
@@ -41,9 +40,9 @@ export const BackCoverPage = React.forwardRef((props, ref) => {
 BackCoverPage.displayName = 'BackCoverPage';
 
 // ====== SECTION INDEX — LEFT ======
-export const SectionLeftPage = React.forwardRef(({ section, recipePages, onRecipeClick }, ref) => {
+export const SectionLeftPage = React.forwardRef(({ section, recipePages, onRecipeClick, style }, ref) => {
     return (
-        <div className="book-page section-left" ref={ref}>
+        <div className="book-page section-left" ref={ref} style={{ ...style, width: '910px', height: '1167px' }}>
             <div className="section-category-label" style={{ color: section.color }}>
                 CATEGORY {section.categoryNumber}
             </div>
@@ -54,7 +53,19 @@ export const SectionLeftPage = React.forwardRef(({ section, recipePages, onRecip
                     <div
                         key={i}
                         className="section-recipe-item"
-                        onClick={() => onRecipeClick && onRecipeClick(recipePages[i])}
+                        ref={(el) => {
+                            if (el && !el.dataset.propagationStopped) {
+                                el.dataset.propagationStopped = 'true';
+                                ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup'].forEach(event => {
+                                    el.addEventListener(event, (e) => e.stopPropagation());
+                                });
+                            }
+                            if (el) {
+                                el.onclick = () => {
+                                    if (onRecipeClick) onRecipeClick(recipePages[i]);
+                                };
+                            }
+                        }}
                     >
                         <div className="section-recipe-left">
                             <div className="section-recipe-dot" style={{ background: section.color }} />
@@ -72,70 +83,170 @@ export const SectionLeftPage = React.forwardRef(({ section, recipePages, onRecip
 });
 SectionLeftPage.displayName = 'SectionLeftPage';
 
-// ====== SECTION INDEX — RIGHT ======
-export const SectionRightPage = React.forwardRef(({ section }, ref) => {
-    const gradients = [
-        'linear-gradient(135deg, #2c3e50, #3498db)',
-        'linear-gradient(135deg, #8e44ad, #3498db)',
-        'linear-gradient(135deg, #e74c3c, #f39c12)',
-        'linear-gradient(135deg, #1abc9c, #2c3e50)',
-        'linear-gradient(135deg, #e67e22, #e74c3c)',
-        'linear-gradient(135deg, #2ecc71, #27ae60)',
-        'linear-gradient(135deg, #9b59b6, #e74c3c)',
-        'linear-gradient(135deg, #34495e, #2c3e50)',
-        'linear-gradient(135deg, #16a085, #2ecc71)',
-        'linear-gradient(135deg, #d35400, #e74c3c)',
-        'linear-gradient(135deg, #8e44ad, #c0392b)',
-    ];
+// ====== SECTION INDEX — RIGHT (OVERVIEW) ======
+
+// Clicks inside the flipbook would otherwise also trigger a page flip, so stop
+// them from bubbling and attach the handler directly (same trick as the index list).
+const flipSafeClick = (handler) => (el) => {
+    if (!el) return;
+    if (!el.dataset.propagationStopped) {
+        el.dataset.propagationStopped = 'true';
+        ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup'].forEach((evt) => {
+            el.addEventListener(evt, (e) => e.stopPropagation());
+        });
+    }
+    el.onclick = handler;
+};
+
+// "1 hr 30 mins" -> 90, "2 hrs" -> 120, "15 mins" -> 15
+const toMinutes = (time = '') => {
+    const hrs = /(\d+)\s*hr/.exec(time);
+    const mins = /(\d+)\s*min/.exec(time);
+    return (hrs ? Number(hrs[1]) * 60 : 0) + (mins ? Number(mins[1]) : 0);
+};
+
+// Pick a grid that fills the page nicely for 2 – 20+ recipes
+const overviewLayout = (count) => {
+    let cols = 4;
+    let density = 'dense';
+    if (count <= 6) { cols = 2; density = 'roomy'; }
+    else if (count <= 12) { cols = 3; density = 'regular'; }
+    const rows = Math.ceil(count / cols);
+    const gap = density === 'dense' ? 14 : 18;
+    const available = 860; // page height left for the grid, in book pixels
+    const rowHeight = Math.min(density === 'roomy' ? 250 : 220, Math.floor((available - (rows - 1) * gap) / rows));
+    return { cols, rowHeight, gap, density };
+};
+
+export const SectionRightPage = React.forwardRef(({ section, recipePages = [], onRecipeClick, style }, ref) => {
+    const c = section.color;
+    const { cols, rowHeight, gap, density } = overviewLayout(section.recipes.length);
+
+    const timed = section.recipes.filter((r) => toMinutes(r.time) > 0);
+    const quickest = timed.reduce((best, r) => (!best || toMinutes(r.time) < toMinutes(best.time) ? r : best), null);
+    const longest = timed.reduce((best, r) => (!best || toMinutes(r.time) > toMinutes(best.time) ? r : best), null);
 
     return (
-        <div className="book-page section-right" ref={ref}>
-            <div className="section-overview-label">OVERVIEW</div>
+        <div
+            className="book-page section-right"
+            ref={ref}
+            style={{ ...style, width: '910px', height: '1167px' }}
+        >
+            {/* Section colour variables live on this wrapper: react-pageflip rewrites the page's own style attribute */}
+            <div className="overview-vars" style={{ '--sc': c, '--sc-tint': `${c}14`, '--sc-soft': `${c}24`, '--sc-line': `${c}40` }}>
+            <div className="overview-header">
+                <div className="section-overview-label" style={{ color: c }}>Overview</div>
+                <div className="overview-heading">{section.name} at a glance</div>
+            </div>
             <div className="section-heart">🤍</div>
 
-            <div className="section-collage" style={{ position: 'relative' }}>
+            <div
+                className={`overview-grid overview-${density}`}
+                style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoRows: `${rowHeight}px`, gap: `${gap}px` }}
+            >
                 {section.recipes.map((recipe, i) => (
                     <div
-                        key={i}
-                        className="collage-item"
-                        style={{ background: gradients[i % gradients.length] }}
+                        key={recipe.name}
+                        className="overview-card"
+                        title={recipe.name}
+                        ref={flipSafeClick(() => onRecipeClick && recipePages[i] >= 0 && onRecipeClick(recipePages[i]))}
                     >
-                        <span className="collage-item-emoji">{recipe.emoji}</span>
-                        <span className="collage-item-name">{recipe.name}</span>
+                        <div className="overview-card-top">
+                            <div className="overview-emoji">{recipe.emoji}</div>
+                            {recipePages[i] >= 0 && (
+                                <div className="overview-page">P. {String(recipePages[i]).padStart(2, '0')}</div>
+                            )}
+                        </div>
+                        <div className="overview-name">{recipe.name}</div>
+                        <div className="overview-meta">
+                            {recipe.time && <span>⏱ {recipe.time}</span>}
+                            {recipe.serves && density !== 'dense' && <span>👤 {recipe.serves}</span>}
+                        </div>
                     </div>
                 ))}
-                <div className="section-quote">
-                    <div className="section-quote-text">{section.quote}</div>
-                </div>
             </div>
 
-            <div className="section-stats">
-                <div className="section-stat">
-                    <div className="section-stat-label" style={{ color: section.color }}>
-                        TOTAL RECIPES
-                    </div>
-                    <div className="section-stat-value">{section.recipes.length}</div>
+            {section.quote && (
+                <div className="overview-quote">“{section.quote}”</div>
+            )}
+
+            <div className="overview-stats">
+                <div className="overview-stat">
+                    <div className="overview-stat-label">Recipes</div>
+                    <div className="overview-stat-value">{section.recipes.length}</div>
                 </div>
+                {quickest && (
+                    <div className="overview-stat">
+                        <div className="overview-stat-label">Quickest</div>
+                        <div className="overview-stat-value">{quickest.time}</div>
+                        <div className="overview-stat-sub">{quickest.name}</div>
+                    </div>
+                )}
+                {longest && longest !== quickest && (
+                    <div className="overview-stat">
+                        <div className="overview-stat-label">Longest</div>
+                        <div className="overview-stat-value">{longest.time}</div>
+                        <div className="overview-stat-sub">{longest.name}</div>
+                    </div>
+                )}
+            </div>
             </div>
         </div>
     );
 });
 SectionRightPage.displayName = 'SectionRightPage';
 
-// Section gradient map for recipe image placeholders
-const sectionGradients = {
-    breakfast: 'linear-gradient(135deg, #f3e5f5, #e1bee7)',
-    soups: 'linear-gradient(135deg, #e8eaf6, #c5cae9)',
-    starters: 'linear-gradient(135deg, #e3f2fd, #bbdefb)',
-    'main-course': 'linear-gradient(135deg, #e0f7fa, #b2ebf2)',
-    'side-dishes': 'linear-gradient(135deg, #e8f5e9, #c8e6c9)',
-    desserts: 'linear-gradient(135deg, #fffde7, #fff9c4)',
-    drinks: 'linear-gradient(135deg, #fff3e0, #ffe0b2)',
-    'spice-blends': 'linear-gradient(135deg, #fffde7, #fff176)',
+// Polaroid of the dish on a gingham tablecloth + a "recipe card" of quick facts.
+// Colour variables are set on this element (not the page root, which react-pageflip restyles).
+// How to lay out the ingredients so the whole page fits
+const ingredientLayout = (count) => ({
+    listClass: count > 18 ? 'ingredients-2col ingredients-dense' : count > 10 ? 'ingredients-2col' : '',
+    compact: count > 26, // smaller polaroid + card only for very long lists
+});
+
+const RecipeSnapshot = ({ recipe, section, ingredientCount, stepCount, compact = false }) => {
+    const c = section.color;
+    const facts = [
+        recipe.time && { icon: '⏱', label: 'Time', value: recipe.time },
+        recipe.serves && { icon: '👤', label: 'Serves', value: recipe.serves },
+        ingredientCount > 0 && { icon: '🧂', label: 'Ingredients', value: ingredientCount },
+        stepCount > 0 && { icon: '📝', label: 'Steps', value: stepCount },
+    ].filter(Boolean);
+
+    return (
+        <div
+            className={`recipe-snapshot ${compact ? 'compact' : ''}`}
+            style={{ '--sc': c, '--sc-tint': `${c}14`, '--sc-check': `${c}1f`, '--sc-line': `${c}40`, '--sc-tape': `${c}55` }}
+        >
+            <div className="snapshot-polaroid">
+                <div className="snapshot-tape" />
+                <div className="snapshot-photo">
+                    <div className="snapshot-plate">
+                        <span className="snapshot-emoji">{recipe.emoji}</span>
+                    </div>
+                </div>
+                <div className="snapshot-caption">{recipe.name}</div>
+            </div>
+
+            <div className="snapshot-card">
+                <div className="snapshot-card-title">Recipe card</div>
+                <div className="snapshot-facts">
+                    {facts.map((f) => (
+                        <div className="snapshot-fact" key={f.label}>
+                            <span className="snapshot-fact-icon">{f.icon}</span>
+                            <span className="snapshot-fact-label">{f.label}</span>
+                            <span className="snapshot-fact-value">{f.value}</span>
+                        </div>
+                    ))}
+                </div>
+                <div className="snapshot-note">made with love ♥</div>
+            </div>
+        </div>
+    );
 };
 
 // ====== RECIPE — LEFT (INGREDIENTS) ======
-export const RecipeLeftPage = React.forwardRef(({ recipe, section, subSection, onBackClick }, ref) => {
+export const RecipeLeftPage = React.forwardRef(({ recipe, section, subSection, onBackClick, style }, ref) => {
     // If this recipe has subSections, use the first one's data
     const ingredients = subSection
         ? subSection.ingredients
@@ -143,11 +254,23 @@ export const RecipeLeftPage = React.forwardRef(({ recipe, section, subSection, o
     const subTitle = subSection ? subSection.title : null;
 
     return (
-        <div className="book-page recipe-left" ref={ref}>
+        <div className="book-page recipe-left" ref={ref} style={{ ...style, width: '910px', height: '1167px' }}>
             <div
                 className="recipe-back"
                 style={{ color: section.color }}
-                onClick={() => onBackClick && onBackClick()}
+                ref={(el) => {
+                    if (el && !el.dataset.propagationStopped) {
+                        el.dataset.propagationStopped = 'true';
+                        ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup'].forEach(event => {
+                            el.addEventListener(event, (e) => e.stopPropagation());
+                        });
+                    }
+                    if (el) {
+                        el.onclick = () => {
+                            if (onBackClick) onBackClick();
+                        };
+                    }
+                }}
             >
                 <span className="recipe-back-arrow">←</span>
                 {section.name.toUpperCase()}
@@ -173,7 +296,7 @@ export const RecipeLeftPage = React.forwardRef(({ recipe, section, subSection, o
             )}
 
             <div className="recipe-ingredients-title">Ingredients</div>
-            <div className="recipe-ingredients-list">
+            <div className={`recipe-ingredients-list ${ingredientLayout(ingredients.length).listClass}`}>
                 {ingredients.map((ing, i) => (
                     <div key={i} className="recipe-ingredient">
                         <div
@@ -185,28 +308,27 @@ export const RecipeLeftPage = React.forwardRef(({ recipe, section, subSection, o
                 ))}
             </div>
 
-            <div className="recipe-image">
-                <div
-                    className="recipe-image-placeholder"
-                    style={{ background: sectionGradients[section.id] || sectionGradients.breakfast }}
-                >
-                    {recipe.emoji}
-                </div>
-            </div>
+            <RecipeSnapshot
+                recipe={recipe}
+                section={section}
+                ingredientCount={ingredients.length}
+                compact={ingredientLayout(ingredients.length).compact}
+                stepCount={(subSection ? subSection.procedure : recipe.procedure || []).length}
+            />
         </div>
     );
 });
 RecipeLeftPage.displayName = 'RecipeLeftPage';
 
 // ====== RECIPE — RIGHT (PROCEDURE) ======
-export const RecipeRightPage = React.forwardRef(({ recipe, section, subSection, pageNumber }, ref) => {
+export const RecipeRightPage = React.forwardRef(({ recipe, section, subSection, pageNumber, style }, ref) => {
     const procedure = subSection
         ? subSection.procedure
         : recipe.procedure || [];
     const subTitle = subSection ? subSection.title : null;
 
     return (
-        <div className="book-page recipe-right" ref={ref}>
+        <div className="book-page recipe-right" ref={ref} style={{ ...style, width: '910px', height: '1167px' }}>
             <div className="recipe-page-number">
                 PAGE {String(pageNumber).padStart(2, '0')}
             </div>
@@ -240,13 +362,25 @@ export const RecipeRightPage = React.forwardRef(({ recipe, section, subSection, 
 RecipeRightPage.displayName = 'RecipeRightPage';
 
 // ====== SUB-SECTION — LEFT (INGREDIENTS for continuation pages) ======
-export const SubSectionLeftPage = React.forwardRef(({ recipe, section, subSection, onBackClick }, ref) => {
+export const SubSectionLeftPage = React.forwardRef(({ recipe, section, subSection, onBackClick, style }, ref) => {
     return (
-        <div className="book-page recipe-left subsection-page" ref={ref}>
+        <div className="book-page recipe-left subsection-page" ref={ref} style={{ ...style, width: '910px', height: '1167px' }}>
             <div
                 className="recipe-back"
                 style={{ color: section.color }}
-                onClick={() => onBackClick && onBackClick()}
+                ref={(el) => {
+                    if (el && !el.dataset.propagationStopped) {
+                        el.dataset.propagationStopped = 'true';
+                        ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup'].forEach(event => {
+                            el.addEventListener(event, (e) => e.stopPropagation());
+                        });
+                    }
+                    if (el) {
+                        el.onclick = () => {
+                            if (onBackClick) onBackClick();
+                        };
+                    }
+                }}
             >
                 <span className="recipe-back-arrow">←</span>
                 {section.name.toUpperCase()}
@@ -261,7 +395,7 @@ export const SubSectionLeftPage = React.forwardRef(({ recipe, section, subSectio
             </div>
 
             <div className="recipe-ingredients-title">Ingredients</div>
-            <div className="recipe-ingredients-list">
+            <div className={`recipe-ingredients-list ${ingredientLayout(subSection.ingredients.length).listClass}`}>
                 {subSection.ingredients.map((ing, i) => (
                     <div key={i} className="recipe-ingredient">
                         <div
@@ -273,23 +407,22 @@ export const SubSectionLeftPage = React.forwardRef(({ recipe, section, subSectio
                 ))}
             </div>
 
-            <div className="recipe-image">
-                <div
-                    className="recipe-image-placeholder"
-                    style={{ background: sectionGradients[section.id] || sectionGradients.breakfast }}
-                >
-                    {recipe.emoji}
-                </div>
-            </div>
+            <RecipeSnapshot
+                recipe={recipe}
+                section={section}
+                ingredientCount={subSection.ingredients.length}
+                compact={ingredientLayout(subSection.ingredients.length).compact}
+                stepCount={subSection.procedure.length}
+            />
         </div>
     );
 });
 SubSectionLeftPage.displayName = 'SubSectionLeftPage';
 
 // ====== SUB-SECTION — RIGHT (PROCEDURE for continuation pages) ======
-export const SubSectionRightPage = React.forwardRef(({ recipe, section, subSection, pageNumber }, ref) => {
+export const SubSectionRightPage = React.forwardRef(({ section, subSection, pageNumber, style }, ref) => {
     return (
-        <div className="book-page recipe-right subsection-page" ref={ref}>
+        <div className="book-page recipe-right subsection-page" ref={ref} style={{ ...style, width: '910px', height: '1167px' }}>
             <div className="recipe-page-number">
                 PAGE {String(pageNumber).padStart(2, '0')}
             </div>

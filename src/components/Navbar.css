@@ -1,22 +1,26 @@
-.navbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 32px;
+/* Built on Bootstrap's .navbar / .navbar-expand-md; these rules keep the cookbook look. */
+.cb-navbar {
+    padding: 10px 0;
     background: rgba(255, 255, 255, 0.15);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    position: sticky;
-    top: 0;
     z-index: 100;
 }
 
-.navbar-brand {
+.cb-navbar-inner {
+    padding-left: 32px;
+    padding-right: 32px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+}
+
+.cb-brand {
     display: flex;
     align-items: center;
     gap: 10px;
-    text-decoration: none;
+    margin-right: 0;
+    padding: 0;
     color: var(--text-dark);
 }
 
@@ -31,15 +35,29 @@
     color: var(--accent-rose);
 }
 
+.cb-toggler {
+    border: 1px solid rgba(153, 20, 93, 0.3);
+    border-radius: 10px;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.cb-toggler:focus {
+    box-shadow: 0 0 0 3px rgba(153, 20, 93, 0.2);
+}
+
+/* ---- Search ---- */
 .navbar-search-container {
     position: relative;
-    flex: 0 1 780px;
+    flex: 1 1 auto;
+    max-width: 780px;
     margin: 0 24px;
 }
 
-.navbar-search {
+.navbar-search,
+.navbar-search.form-control {
     width: 100%;
-    padding: 18px 20px 18px 56px;
+    padding: 16px 20px 16px 56px;
     border: 1px solid rgba(180, 140, 120, 0.3);
     border-radius: 24px;
     background: rgba(255, 255, 255, 0.7);
@@ -50,7 +68,8 @@
     font-family: var(--font-sans);
 }
 
-.navbar-search:focus {
+.navbar-search:focus,
+.navbar-search.form-control:focus {
     border-color: var(--accent-rose);
     background: rgba(255, 255, 255, 0.95);
     box-shadow: 0 2px 12px rgba(192, 57, 43, 0.1);
@@ -58,7 +77,7 @@
 
 .navbar-search::placeholder {
     color: var(--text-light);
-    font-size: 1.1rem;
+    font-size: 1.05rem;
 }
 
 .navbar-search-icon {
@@ -69,24 +88,35 @@
     color: var(--text-light);
     font-size: 1.2rem;
     pointer-events: none;
+    z-index: 2;
+}
+
+/* ---- Links ---- */
+.cb-collapse {
+    flex-grow: 0;
 }
 
 .navbar-links {
-    display: flex;
     align-items: center;
     gap: 20px;
 }
 
-.navbar-link {
+.navbar-link,
+.cb-navbar .nav-link.navbar-link {
     font-size: 1.1rem;
     font-weight: 400;
     color: var(--text-medium);
     cursor: pointer;
     transition: color 0.2s;
     white-space: nowrap;
+    padding: 4px 0;
+    background: none;
+    border: none;
 }
 
-.navbar-link:hover {
+.navbar-link:hover,
+.cb-navbar .nav-link.navbar-link:hover,
+.cb-navbar .nav-link.navbar-link:focus-visible {
     color: var(--accent-rose);
 }
 
@@ -102,9 +132,10 @@
     color: white;
     font-weight: 700;
     font-family: var(--font-serif);
+    flex-shrink: 0;
 }
 
-/* Search Results Dropdown */
+/* ---- Search results dropdown ---- */
 .search-results {
     position: absolute;
     top: calc(100% + 8px);
@@ -113,7 +144,7 @@
     background: white;
     border-radius: 12px;
     box-shadow: 0 8px 32px rgba(44, 24, 16, 0.15);
-    max-height: 300px;
+    max-height: min(300px, 60vh);
     overflow-y: auto;
     z-index: 200;
     border: 1px solid rgba(180, 140, 120, 0.15);
@@ -123,6 +154,8 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    width: 100%;
+    text-align: left;
     padding: 12px 16px;
     cursor: pointer;
     transition: background 0.15s;
@@ -133,7 +166,8 @@
     border-bottom: none;
 }
 
-.search-result-item:hover {
+.search-result-item:hover,
+.search-result-item:focus-visible {
     background: rgba(252, 228, 236, 0.5);
 }
 
@@ -167,25 +201,105 @@
     font-size: 0.9rem;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .navbar {
-        padding: 10px 16px;
-        flex-wrap: wrap;
-        gap: 8px;
+/* ---- Tablet (md – lg) ---- */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .cb-navbar-inner {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .navbar-search-container {
+        margin: 0 16px;
+    }
+
+    .navbar-search,
+    .navbar-search.form-control {
+        padding: 12px 16px 12px 46px;
+    }
+
+    .navbar-search-icon {
+        left: 16px;
+    }
+
+    .navbar-links {
+        gap: 14px;
+    }
+
+    .navbar-link,
+    .cb-navbar .nav-link.navbar-link {
+        font-size: 1rem;
+    }
+}
+
+/* ---- Phones (< md): brand + menu button on row 1, full-width search on row 2 ---- */
+@media (max-width: 767.98px) {
+    .cb-navbar {
+        padding: 8px 0;
+    }
+
+    .cb-navbar-inner {
+        padding-left: 14px;
+        padding-right: 14px;
     }
 
     .navbar-search-container {
         order: 3;
         flex: 1 1 100%;
-        margin: 8px 0 0 0;
+        max-width: none;
+        margin: 0;
+    }
+
+    .cb-collapse {
+        order: 4;
+        flex-basis: 100%;
+    }
+
+    .navbar-search,
+    .navbar-search.form-control {
+        padding: 10px 14px 10px 42px;
+        font-size: 16px; /* prevents iOS zoom-on-focus */
+    }
+
+    .navbar-search::placeholder {
+        font-size: 0.95rem;
+    }
+
+    .navbar-search-icon {
+        left: 15px;
+        font-size: 1rem;
     }
 
     .navbar-links {
-        gap: 12px;
+        align-items: stretch;
+        gap: 0;
+        padding: 4px 0;
     }
 
-    .navbar-link {
-        font-size: 0.8rem;
+    .cb-navbar .nav-link.navbar-link {
+        width: 100%;
+        text-align: left;
+        padding: 10px 6px;
+        font-size: 1rem;
+        border-radius: 8px;
+    }
+
+    .cb-navbar .nav-link.navbar-link:hover {
+        background: rgba(255, 255, 255, 0.4);
+    }
+
+    .navbar-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .brand-highlight {
+        display: none;
+    }
+
+    .navbar-brand-text {
+        font-size: 1.05rem;
     }
 }

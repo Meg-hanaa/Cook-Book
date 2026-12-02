@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lato:wght@300;400;700&family=Dancing+Script:wght@400;700&display=swap');
+/* Fonts are loaded via <link> in index.html.
+   Bootstrap is imported before this file (see main.jsx), so these rules win. */
 
 :root {
   --bg-primary: #fce4ec;
@@ -26,6 +27,12 @@
   box-sizing: border-box;
 }
 
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
 html {
   font-size: 16px;
   scroll-behavior: smooth;
@@ -36,14 +43,31 @@ body {
   background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, #f3c5d5 100%);
   color: var(--text-dark);
   min-height: 100vh;
+  line-height: normal; /* keep the pre-Bootstrap text metrics the book pages were designed with */
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Faint food doodles tiled over the pink background (behind everything) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url('./assets/doodles.png');
+  background-size: 520px 520px;
+  background-repeat: repeat;
+  opacity: 0.1;
+  pointer-events: none;
+  z-index: 0;
+}
+
 #root {
+  position: relative;
+  z-index: 1;
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -58,6 +82,8 @@ button {
   border: none;
   background: none;
   font-family: inherit;
+  color: inherit;
+  padding: 0;
 }
 
 input {

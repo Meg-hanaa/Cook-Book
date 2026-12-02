@@ -1,17 +1,34 @@
+/* ===== App layout =====
+   The app fills exactly one screen (navbar + book area + footer) and the book
+   is scaled to fit the book area, so nothing ever needs page scrolling. */
 .app {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .app-main {
   flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 12px 8px 12px 16px;
+  position: relative;
+  gap: 8px;
+}
+
+/* Space the book is allowed to use — measured in App.jsx to compute the scale */
+.book-stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 8px;
-  position: relative;
-  gap: 0;
+  overflow: hidden;
 }
 
 .book-wrapper {
@@ -19,31 +36,41 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: scale(1.6);
-  transform-origin: center center;
+  width: calc(var(--book-outer-w, 1868px) * var(--book-scale, 1));
+  height: calc(var(--book-outer-h, 1215px) * var(--book-scale, 1));
+  flex-shrink: 0;
+  transition: width 0.2s ease, height 0.2s ease;
 }
 
-/* The outer book frame/border */
+/* The outer book frame/border.
+   content-box: width/height are the pages' size, and the padding is the
+   dark-pink border that shows evenly on all four sides. */
 .book-frame {
   position: relative;
+  box-sizing: content-box;
+  width: 1820px;
+  height: 1167px;
   background: #99145D;
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: 28px;
+  padding: var(--frame-pad, 24px);
   box-shadow:
-    0 8px 32px rgba(100, 10, 60, 0.35),
-    0 2px 8px rgba(100, 10, 60, 0.2),
+    0 6px 24px rgba(100, 10, 60, 0.35),
+    0 2px 6px rgba(100, 10, 60, 0.2),
     inset 0 1px 2px rgba(255, 255, 255, 0.1);
-  transition: padding-left 0.6s ease, border-radius 0.6s ease;
+  transform: scale(var(--book-scale, 1));
+  transform-origin: center center;
+  flex-shrink: 0;
+  transition: padding 0.6s ease, border-radius 0.6s ease, transform 0.2s ease, width 0.2s ease;
 }
 
 /* FRONT COVER closed state: hide the left page, only show the cover */
 .book-frame.closed-front {
-  padding-left: 0;
-  border-radius: 12px;
+  padding: 0;
+  border-radius: 26px;
   background: transparent;
   box-shadow: none;
   overflow: hidden;
-  max-width: 50%;
+  width: 910px;
   margin-left: auto;
 }
 
@@ -52,7 +79,7 @@
 }
 
 .book-frame.closed-front .cover-page {
-  border-radius: 12px;
+  border-radius: 26px;
   box-shadow:
     0 8px 32px rgba(100, 10, 60, 0.25),
     0 2px 8px rgba(100, 10, 60, 0.15);
@@ -60,17 +87,17 @@
 
 /* BACK COVER closed state: hide the right page, only show the back cover */
 .book-frame.closed-back {
-  padding-right: 0;
-  border-radius: 12px;
+  padding: 0;
+  border-radius: 26px;
   background: transparent;
   box-shadow: none;
   overflow: hidden;
-  max-width: 50%;
+  width: 910px;
   margin-right: auto;
 }
 
 .book-frame.closed-back .back-cover-page {
-  border-radius: 12px;
+  border-radius: 26px;
   box-shadow:
     0 8px 32px rgba(100, 10, 60, 0.25),
     0 2px 8px rgba(100, 10, 60, 0.15);
@@ -79,68 +106,159 @@
 .book-frame::before {
   content: '';
   position: absolute;
-  inset: 3px;
-  border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  inset: 5px;
+  border-radius: 23px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   pointer-events: none;
   z-index: 50;
 }
 
-/* Spiral binding overlay in the center of the open book */
+/* ===== Spiral binding =====
+   Each ring = two punched holes + a slanted metal wire. Sizes are in "book
+   pixels" and get scaled with the rest of the book. */
 .spiral-binding {
   position: absolute;
-  top: 12px;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 30px;
+  top: var(--frame-pad, 24px);
+  bottom: var(--frame-pad, 24px);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  justify-content: space-between;
+  padding: 34px 0;
   z-index: 60;
   pointer-events: none;
-}
-
-.spiral-binding::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg,
-      rgba(153, 20, 93, 0.3),
-      rgba(130, 15, 75, 0.6),
-      rgba(130, 15, 75, 0.6),
-      rgba(153, 20, 93, 0.3));
-  z-index: -1;
-}
-
-.spiral-ring {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #d4d4d4, #999);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.4),
-    inset 0 1px 2px rgba(255, 255, 255, 0.4),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .spiral-binding.hidden {
   display: none;
 }
 
-/* Sticky tabs - positioned to the right of the page */
-.sticky-tabs-container {
-  position: fixed;
-  right: 20px;
+.spiral-ring {
+  position: relative;
+  height: 24px;
+}
+
+.coil-hole {
+  position: absolute;
   top: 50%;
-  transform: translateY(-50%);
-  z-index: 50;
+  width: 15px;
+  height: 15px;
+  margin-top: -7.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, #3b1828 0%, #1c0a12 75%);
+  box-shadow:
+    inset 1px 2px 3px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.coil-wire {
+  position: absolute;
+  top: 50%;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 6px;
+  background: linear-gradient(180deg,
+      #ffffff 0%,
+      #e4e4e4 22%,
+      #b3b3b3 50%,
+      #7d7d7d 75%,
+      #555 100%);
+  box-shadow:
+    0 4px 5px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.25);
+  transform: rotate(-9deg);
+}
+
+/* --- Centre binding (two-page spread on laptops/desktops) --- */
+.spiral-center {
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92px;
+}
+
+/* soft gutter shadow where the two pages meet */
+.spiral-center::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 70px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(90, 30, 55, 0.10) 35%,
+      rgba(90, 30, 55, 0.22) 50%,
+      rgba(90, 30, 55, 0.10) 65%,
+      transparent 100%);
+  z-index: -1;
+}
+
+.spiral-center .coil-hole-left {
+  left: 8px;
+}
+
+.spiral-center .coil-hole-right {
+  right: 8px;
+}
+
+.spiral-center .coil-wire {
+  left: 13px;
+  right: 13px;
+}
+
+/* --- Side binding (single-page mode on phones/tablets) --- */
+.book-frame.portrait-mode {
+  width: 910px;
+  padding-left: var(--frame-spine, 50px);
+  background: linear-gradient(90deg, #6e0d42 0px, #99145D 34px, #99145D 100%);
+}
+
+.spiral-side {
+  left: 0;
+  width: 92px;
+}
+
+.spiral-side .coil-hole-left {
+  display: none;
+}
+
+/* hole punched into the page, ~26px from its left edge */
+.spiral-side .coil-hole-right {
+  left: 70px;
+}
+
+/* wire wraps from behind the spine strip, over the edge, into the hole */
+.spiral-side .coil-wire {
+  left: 6px;
+  width: 72px;
+  background: linear-gradient(180deg,
+      #ffffff 0%,
+      #e4e4e4 22%,
+      #b3b3b3 50%,
+      #7d7d7d 75%,
+      #555 100%);
+}
+
+.spiral-side .coil-wire::before {
+  /* darker tail where the coil goes behind the book */
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), transparent);
+}
+
+/* ===== Section tabs container ===== */
+.sticky-tabs-container {
+  flex: 0 0 auto;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  padding-right: 20px;
+  z-index: 50;
   transition: opacity 0.4s ease;
 }
 
@@ -149,146 +267,12 @@
   pointer-events: none;
 }
 
-/* Modal overlay for My Collection / About */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 500;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: fadeIn 0.25s ease;
-  backdrop-filter: blur(4px);
-}
+/* Modal styles live in components/Modals.css */
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-.modal-content {
-  background: white;
-  border-radius: 20px;
-  padding: 40px;
-  max-width: 700px;
-  width: 90%;
-  max-height: 80vh;
-  overflow-y: auto;
-  position: relative;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-  animation: slideUp 0.3s ease;
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(30px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-.modal-close {
-  position: absolute;
-  top: 16px;
-  right: 20px;
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  cursor: pointer;
-  color: var(--text-light);
-  transition: color 0.2s;
-  padding: 4px;
-}
-
-.modal-close:hover {
-  color: var(--accent-rose);
-}
-
-.modal-title {
-  font-family: var(--font-serif);
-  font-weight: 900;
-  font-size: 2.3rem;
-  color: var(--text-dark);
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 2px solid #99145D;
-}
-
-.modal-about-text {
-  font-family: var(--font-sans);
-  font-size: 1.2rem;
-  line-height: 1.9;
-  color: var(--text-medium);
-  font-style: italic;
-}
-
-/* Collection modal grid */
-.collection-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.collection-section {
-  background: var(--page-cream);
-  border-radius: 12px;
-  padding: 20px;
-  border-left: 4px solid;
-}
-
-.collection-section-title {
-  font-family: var(--font-serif);
-  font-weight: 700;
-  font-size: 1.5rem;
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.collection-recipe-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.collection-recipe-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 12px;
-  border-radius: 20px;
-  background: white;
-  font-size: 1rem;
-  color: var(--text-dark);
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: var(--font-sans);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-.collection-recipe-chip:hover {
-  background: #99145D;
-  color: white;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(153, 20, 93, 0.3);
-}
-
+/* ===== Footer ===== */
 .footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 40px;
+  flex-shrink: 0;
+  padding: 12px 40px;
   font-size: 0.8rem;
   color: var(--text-light);
 }
@@ -311,35 +295,53 @@
   font-size: 1rem;
 }
 
-@media (max-width: 900px) {
+/* ===== Responsive ===== */
+
+/* Tablets */
+@media (max-width: 991.98px) {
   .app-main {
-    padding: 16px;
-  }
-
-  .book-frame {
-    padding: 8px;
-    border-radius: 10px;
-  }
-
-  .book-frame.closed {
-    padding-left: 0;
-    border-radius: 0 10px 10px 0;
+    padding: 12px 4px 12px 12px;
   }
 
   .sticky-tabs-container {
-    right: 8px;
+    padding-right: 12px;
+  }
+
+  .footer {
+    padding: 10px 24px;
   }
 }
 
-@media (max-width: 600px) {
+/* Phones: tabs become a row above the book, book takes the full width */
+@media (max-width: 767.98px) {
+  .app-main {
+    flex-direction: column;
+    padding: 6px 8px 8px;
+    gap: 6px;
+  }
+
   .sticky-tabs-container {
-    position: fixed;
-    right: auto;
-    bottom: 60px;
-    top: auto;
-    left: 50%;
-    transform: translateX(-50%);
-    flex-direction: row;
-    gap: 4px;
+    order: -1;
+    width: 100%;
+    padding-right: 0;
+  }
+
+  .footer {
+    padding: 6px 16px 8px;
+    font-size: 0.72rem;
+    text-align: center;
+  }
+}
+
+/* Short landscape screens: hide the footer to give the book more height */
+@media (max-height: 500px) and (orientation: landscape) {
+  .footer,
+  .footer.d-flex {
+    display: none !important;
+  }
+
+  .app-main {
+    padding-top: 4px;
+    padding-bottom: 4px;
   }
 }
