@@ -196,27 +196,28 @@ export const SectionRightPage = React.forwardRef(({ section, recipePages = [], o
 });
 SectionRightPage.displayName = 'SectionRightPage';
 
-// Polaroid of the dish on a gingham tablecloth + a "recipe card" of quick facts.
-// Colour variables are set on this element (not the page root, which react-pageflip restyles).
 // How to lay out the ingredients so the whole page fits
 const ingredientLayout = (count) => ({
     listClass: count > 18 ? 'ingredients-2col ingredients-dense' : count > 10 ? 'ingredients-2col' : '',
-    compact: count > 26, // smaller polaroid + card only for very long lists
 });
 
-const RecipeSnapshot = ({ recipe, section, ingredientCount, stepCount, compact = false }) => {
-    const c = section.color;
-    const facts = [
-        recipe.time && { icon: '⏱', label: 'Time', value: recipe.time },
-        recipe.serves && { icon: '👤', label: 'Serves', value: recipe.serves },
-        ingredientCount > 0 && { icon: '🧂', label: 'Ingredients', value: ingredientCount },
-        stepCount > 0 && { icon: '📝', label: 'Steps', value: stepCount },
-    ].filter(Boolean);
+// Preparation text is large by default; very long methods step down a size so they still fit the page
+const stepsDensity = (steps = []) => {
+    const weight = steps.join('').length + steps.length * 60;
+    if (weight > 2100) return 'steps-tight';
+    if (weight > 1700) return 'steps-compact';
+    return '';
+};
 
+// A big polaroid of the dish on a gingham tablecloth, filling the space under
+// the ingredients. Colour variables are set on this element (not the page root,
+// which react-pageflip restyles).
+const RecipeSnapshot = ({ recipe, section }) => {
+    const c = section.color;
     return (
         <div
-            className={`recipe-snapshot ${compact ? 'compact' : ''}`}
-            style={{ '--sc': c, '--sc-tint': `${c}14`, '--sc-check': `${c}1f`, '--sc-line': `${c}40`, '--sc-tape': `${c}55` }}
+            className="recipe-snapshot"
+            style={{ '--sc': c, '--sc-check': `${c}1f`, '--sc-tape': `${c}55` }}
         >
             <div className="snapshot-polaroid">
                 <div className="snapshot-tape" />
@@ -226,20 +227,6 @@ const RecipeSnapshot = ({ recipe, section, ingredientCount, stepCount, compact =
                     </div>
                 </div>
                 <div className="snapshot-caption">{recipe.name}</div>
-            </div>
-
-            <div className="snapshot-card">
-                <div className="snapshot-card-title">Recipe card</div>
-                <div className="snapshot-facts">
-                    {facts.map((f) => (
-                        <div className="snapshot-fact" key={f.label}>
-                            <span className="snapshot-fact-icon">{f.icon}</span>
-                            <span className="snapshot-fact-label">{f.label}</span>
-                            <span className="snapshot-fact-value">{f.value}</span>
-                        </div>
-                    ))}
-                </div>
-                <div className="snapshot-note">made with love ♥</div>
             </div>
         </div>
     );
@@ -255,6 +242,8 @@ export const RecipeLeftPage = React.forwardRef(({ recipe, section, subSection, o
 
     return (
         <div className="book-page recipe-left" ref={ref} style={{ ...style, width: '910px', height: '1167px' }}>
+            {/* react-pageflip forces display:block on the page itself, so the flex layout lives here */}
+            <div className="page-flex">
             <div
                 className="recipe-back"
                 style={{ color: section.color }}
@@ -308,13 +297,8 @@ export const RecipeLeftPage = React.forwardRef(({ recipe, section, subSection, o
                 ))}
             </div>
 
-            <RecipeSnapshot
-                recipe={recipe}
-                section={section}
-                ingredientCount={ingredients.length}
-                compact={ingredientLayout(ingredients.length).compact}
-                stepCount={(subSection ? subSection.procedure : recipe.procedure || []).length}
-            />
+            <RecipeSnapshot recipe={recipe} section={section} />
+            </div>
         </div>
     );
 });
@@ -339,9 +323,9 @@ export const RecipeRightPage = React.forwardRef(({ recipe, section, subSection, 
                 </div>
             )}
 
-            <div className="recipe-procedure-title">Procedure</div>
+            <div className="recipe-procedure-title">Preparation</div>
 
-            <div className="recipe-procedure-list">
+            <div className={`recipe-procedure-list ${stepsDensity(procedure)}`}>
                 {procedure.map((step, i) => (
                     <div key={i} className="recipe-step">
                         <div
@@ -365,6 +349,8 @@ RecipeRightPage.displayName = 'RecipeRightPage';
 export const SubSectionLeftPage = React.forwardRef(({ recipe, section, subSection, onBackClick, style }, ref) => {
     return (
         <div className="book-page recipe-left subsection-page" ref={ref} style={{ ...style, width: '910px', height: '1167px' }}>
+            {/* react-pageflip forces display:block on the page itself, so the flex layout lives here */}
+            <div className="page-flex">
             <div
                 className="recipe-back"
                 style={{ color: section.color }}
@@ -407,13 +393,8 @@ export const SubSectionLeftPage = React.forwardRef(({ recipe, section, subSectio
                 ))}
             </div>
 
-            <RecipeSnapshot
-                recipe={recipe}
-                section={section}
-                ingredientCount={subSection.ingredients.length}
-                compact={ingredientLayout(subSection.ingredients.length).compact}
-                stepCount={subSection.procedure.length}
-            />
+            <RecipeSnapshot recipe={recipe} section={section} />
+            </div>
         </div>
     );
 });
@@ -431,9 +412,9 @@ export const SubSectionRightPage = React.forwardRef(({ section, subSection, page
                 {subSection.title}
             </div>
 
-            <div className="recipe-procedure-title">Procedure</div>
+            <div className="recipe-procedure-title">Preparation</div>
 
-            <div className="recipe-procedure-list">
+            <div className={`recipe-procedure-list ${stepsDensity(subSection.procedure)}`}>
                 {subSection.procedure.map((step, i) => (
                     <div key={i} className="recipe-step">
                         <div
